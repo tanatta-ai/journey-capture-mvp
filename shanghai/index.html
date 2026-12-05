@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The City Edit / Shanghai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the travel booklet, now live in the pocket — crisp, confident, calm.
+   IDEA: the printed itinerary page with a pencil beside it: plan on the left, what really happened stamped next to it.
+   PICTURE: a plan-vs-actual timeline strip with a running "now" line, above a ruled schedule with a live rail.
+   COLOUR and TYPE: booklet cobalt #1a44e8 on white, one sharp vermilion for "late"; Inter Tight 800 + Noto Sans Thai.
+   LAYOUT: one column, sticky day header + strip, large hanging times; field notes at the end. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#08113a);--ink:light-dark(#0d0f1a,#eef1ff);--mute:light-dark(#5b6075,#a9b2df);
+--blue:light-dark(#1a44e8,#8aa2ff);--band:light-dark(#1a44e8,#1a3bd0);--line:light-dark(#dfe3f0,#22306e);
+--soft:light-dark(#eef2ff,#111d58);--late:light-dark(#e2401c,#ff7a57);--ok:light-dark(#1a44e8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.en{font-family:"Inter Tight","Helvetica Neue",Arial,"Noto Sans Thai",sans-serif}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{padding:22px 0 8px}
+.kick{display:flex;justify-content:space-between;color:var(--blue);font-size:13px;border-bottom:1.5px solid var(--blue);padding-bottom:8px;gap:12px}
+.kick b{font-weight:500}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:14px 0 4px;color:var(--blue);font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mute);margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.tabs button{flex:none;border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:999px;padding:8px 14px;min-height:44px;font-family:"Inter Tight",sans-serif;font-weight:700;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.tabs button .t{font-weight:500;font-size:12px;margin-left:4px;opacity:.8}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;background:var(--band);color:#fff;padding:14px 16px;margin-top:4px}
+.chip{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:clamp(22px,5vw,30px);line-height:1;white-space:nowrap}
+.chip.late{color:#ffd2c4}
+.status .info{font-size:14px;line-height:1.45}
+.status .info b{font-weight:700}
+.strip{margin-top:10px;position:relative;padding-left:44px}
+.lane{position:relative;height:16px;background:var(--soft);margin:4px 0}
+.lane span{position:absolute;top:0;bottom:0;background:var(--blue)}
+.lane span.mv{background:repeating-linear-gradient(135deg,var(--blue) 0 2px,transparent 2px 5px);opacity:.55}
+.lane span.dn{opacity:.35}
+.lane.act span{background:var(--ink)}
+.lane.act span.lt{background:var(--late)}
+.lane.act span.on{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.lane.act span.on{animation:none}}
+.lab{position:absolute;left:0;font-size:11px;color:var(--mute);width:40px}
+.now{position:absolute;top:0;bottom:16px;width:2px;background:var(--late);z-index:2}
+.now i{position:absolute;top:-2px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--late)}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.btn{border:1.5px solid var(--blue);background:transparent;color:var(--blue);min-height:44px;padding:8px 14px;font-weight:700;font-size:15px;border-radius:0}
+.btn.solid{background:var(--blue);color:var(--bg)}
+.btn.sm{min-height:38px;padding:4px 10px;font-size:14px}
+.btn.red{border-color:var(--late);color:var(--late)}
+.btn:disabled{opacity:.45;cursor:default}
+ol.list{list-style:none;margin:8px 0 0;padding:0;position:relative}
+ol.list::before{content:"";position:absolute;left:83px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.it{display:grid;grid-template-columns:72px 24px minmax(0,1fr);gap:0 0;padding:14px 0;border-bottom:1px solid var(--line);position:relative}
+.time{font-size:14px;line-height:1.3;white-space:nowrap;padding-top:6px}
+.time small{display:block;color:var(--mute);font-size:13px}
+.dot{width:14px;height:14px;border:2px solid var(--blue);background:var(--bg);border-radius:50%;margin:9px 0 0 5px;position:relative;z-index:1}
+.it.done .dot{background:var(--blue)}
+.it.on .dot{background:var(--late);border-color:var(--late)}
+.it.mv .dot{width:10px;height:10px;margin:11px 0 0 7px}
+.it h3{margin:0;font-size:clamp(20px,4.6vw,24px);line-height:1.15;color:var(--blue);font-weight:700}
+.it.mv h3{font-size:18px}
+.it.done h3{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.6}
+.it p{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.it.mv p{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px}
+.row a{color:var(--blue);font-size:14px;font-weight:500;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.row a:hover{text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stamp{font-size:13px;color:var(--mute);margin-top:6px}
+.stamp b{font-weight:700;color:var(--ink)}
+.stamp .l{color:var(--late);font-weight:700}
+.stamp .e{color:var(--ok);font-weight:700}
+.nowmark{display:flex;align-items:center;gap:8px;color:var(--late);font-size:13px;font-weight:700;padding:6px 0;position:relative}
+.nowmark::after{content:"";flex:1;height:2px;background:var(--late)}
+.note{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding:12px 0;margin-top:4px}
+.icon{background:none;border:0;color:var(--mute);min-width:44px;min-height:38px;font-size:14px;text-decoration:underline}
+section.pool{margin:40px 0 80px}
+section.pool h2{font-size:clamp(28px,6vw,40px);line-height:1.05;color:var(--blue);margin:0 0 4px;font-weight:800}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.pl h3{margin:0;font-size:19px;color:var(--blue);font-weight:700;line-height:1.2}
+.pl p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(5,10,40,.55);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 18px 24px;border-top:4px solid var(--blue)}
+.sheet h2{margin:0 0 12px;color:var(--blue);font-size:26px;line-height:1.1}
+.f{display:grid;gap:4px;margin-bottom:10px}
+.f label{font-size:13px;color:var(--mute)}
+.f input,.f select{border:1.5px solid var(--line);background:var(--bg);padding:10px;min-height:44px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;display:none;gap:12px;align-items:center;z-index:30;font-size:14px;max-width:92vw}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:36px}
+.save{font-size:12px;color:var(--mute);margin:6px 0 0}
+@media(max-width:600px){ol.list::before{left:71px}.it{grid-template-columns:60px 24px minmax(0,1fr)}.time{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kick"><b>THE CITY EDIT / SHANGHAI</b><b id="clock">—</b></div>
+    <h1 id="dtitle">A city in the making.</h1>
+    <p class="sub" id="dsub">05–09 December 2026 · Intercity Hotel Nanjing Road The Bund</p>
+    <nav class="tabs" id="tabs" aria-label="เลือกวัน"></nav>
+  </header>
+  <div class="sticky" id="sticky">
+    <div class="status"><div class="chip" id="chip">—</div><div class="info" id="info"></div></div>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="tools">
+    <button class="btn solid" id="addBtn">+ เพิ่มรายการ</button>
+    <button class="btn" id="shiftBtn">เลื่อนที่เหลือตามดีเลย์</button>
+    <button class="btn" id="amapBtn">อัปเดตลิงก์ AMAP</button>
+  </div>
+  <p class="save" id="save">เวลาทั้งหมดเป็นเวลาเซี่ยงไฮ้ (UTC+8)</p>
+  <ol class="list" id="list"></ol>
+  <div class="note" id="dnote"></div>
+  <section class="pool">
+    <h2>The wider edit.</h2>
+    <p class="sub">สถานที่สำรองที่ยังไม่ได้ลงตาราง · กดเพิ่มเข้าวันที่เลือกได้เลย</p>
+    <div id="pool"></div>
+  </section>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="fh">
+  <form class="sheet" id="form">
+    <h2 id="fh">เพิ่มรายการ</h2>
+    <div class="f"><label for="fDay">วัน</label><select id="fDay"></select></div>
+    <div class="two">
+      <div class="f"><label for="fS">เริ่ม</label><input id="fS" type="time"></div>
+      <div class="f"><label for="fE">จบ</label><input id="fE" type="time"></div>
+    </div>
+    <div class="f"><label for="fL">ถ้าไม่มีเวลาแน่นอน (เช่น ช่วงบ่าย)</label><input id="fL" type="text"></div>
+    <div class="f"><label for="fT">ชื่อสถานที่ / กิจกรรม</label><input id="fT" type="text" required></div>
+    <div class="f"><label for="fD">รายละเอียด</label><input id="fD" type="text"></div>
+    <div class="f"><label for="fM">ประเภท</label><select id="fM"><option value="p">สถานที่</option><option value="m">เดินทาง (DiDi)</option></select></div>
+    <div class="f"><label for="fK">คำค้นใน AMAP (ชื่อจีน) — เว้นว่างได้ แล้วกด "อัปเดตลิงก์ AMAP"</label><input id="fK" type="text"></div>
+    <div class="two">
+      <div class="f"><label for="fAS">มาถึงจริง</label><input id="fAS" type="time"></div>
+      <div class="f"><label for="fAE">ออกจริง</label><input id="fAE" type="time"></div>
+    </div>
+    <div class="tools">
+      <button class="btn solid" type="submit">บันทึก</button>
+      <button class="btn" type="button" id="fAsk">ให้ Claude หาชื่อ AMAP</button>
+      <button class="btn" type="button" id="fCancel">ยกเลิก</button>
+      <button class="btn red" type="button" id="fDel">ลบ</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">เลิกทำ</button></div>
+
+<script id="state" type="application/json">{"savedAt":0,"days":[
+{"id":"d5","date":"2026-12-05","dow":"SAT","title":"A cinematic arrival","sub":"ศิลปะและบรรยากาศแบบภาพยนตร์ในคฤหาสน์เก่า","note":"ยืนยันรอบนิทรรศการและจองร้านอาหารแยกกัน เวลาเริ่มขึ้นอยู่กับเที่ยวบิน","items":[
+{"id":"a1","s":"","e":"","l":"ช่วงบ่าย","t":"Arrival / Hotel check-in","d":"เข้าที่พักตามเวลาเที่ยวบินจริง","m":"p","kw":"上海外滩南京东路城际酒店"},
+{"id":"a2","s":"17:00","e":"17:45","t":"DiDi to Rong Zhai","d":"เดินทางจากโรงแรม","m":"m","kw":""},
+{"id":"a3","s":"17:45","e":"18:45","t":"Prada Rong Zhai","d":"คฤหาสน์ประวัติศาสตร์และนิทรรศการศิลปะร่วมสมัย","m":"p","kw":"荣宅 陕西北路186号"},
+{"id":"a4","s":"18:45","e":"19:15","t":"Mi Shang Caffè","d":"กาแฟและเครื่องดื่มในอาคารเดียวกัน","m":"p","kw":"荣宅 米尚"},
+{"id":"a5","s":"19:15","e":"21:00","t":"Mi Shang Prada","d":"ร้านอาหารบรรยากาศภาพยนตร์ ร่วมสร้างสรรค์กับหว่องกาไว","m":"p","kw":"荣宅 米尚"},
+{"id":"a6","s":"21:00","e":"22:00","t":"DiDi to hotel","d":"กลับโรงแรม","m":"m","kw":""}]},
+{"id":"d6","date":"2026-12-06","dow":"SUN","title":"Independent Shanghai","sub":"จากพื้นที่อุตสาหกรรมสู่ศิลปะและแบรนด์อิสระ","note":"into_the force เป็นตัวเลือกแทนช่วงสำรวจ Yongyuan บางส่วน หากพิกัดและเวลาเปิดได้รับการยืนยัน ไม่ตัด One Step Coffee","items":[
+{"id":"b1","s":"09:00","e":"10:00","t":"DiDi to Yangpu","d":"เดินทางจากโรงแรม","m":"m","kw":""},
+{"id":"b2","s":"10:00","e":"11:15","t":"One Step Coffee","d":"Coffee & Brunch — คาเฟ่ในพื้นที่อุตสาหกรรมเก่า","m":"p","kw":"One Step Coffee 杨浦区"},
+{"id":"b3","s":"11:15","e":"12:15","t":"DiDi to Fotografiska","d":"เดินทางข้ามย่าน","m":"m","kw":""},
+{"id":"b4","s":"12:15","e":"14:00","t":"Fotografiska","d":"พิพิธภัณฑ์ภาพถ่ายร่วมสมัย","m":"p","kw":"Fotografiska影像艺术中心 上海"},
+{"id":"b5","s":"14:00","e":"14:30","t":"DiDi to lunch","d":"เดินทางไปร้านอาหาร","m":"m","kw":""},
+{"id":"b6","s":"14:30","e":"15:45","t":"Cantonese dim sum","d":"Late Lunch — ติ่มซำ ร้านรอยืนยันเวลาเปิดครัว","m":"p","kw":""},
+{"id":"b7","s":"15:45","e":"16:30","t":"DiDi to Yongyuan Road","d":"เดินทางไปย่านสร้างสรรค์","m":"m","kw":""},
+{"id":"b8","s":"16:30","e":"17:45","t":"PANE PLAZA","d":"Must go — ร้านรองเท้าแบรนด์จีนร่วมสมัย","m":"p","kw":"PANE PLAZA 上海"},
+{"id":"b9","s":"17:45","e":"18:30","t":"Yongyuan Road / Lodge of BLACKHEAD","d":"สำรวจร้านอิสระและย่านสร้างสรรค์","m":"p","kw":"BLACKHEAD 上海"},
+{"id":"b10","s":"18:30","e":"19:00","t":"DiDi to Zhangyuan","d":"เดินทางไปย่านอาคารเก่า","m":"m","kw":""},
+{"id":"b11","s":"19:00","e":"20:00","t":"Zhangyuan & Palace","d":"การฟื้นฟูอาคารประวัติศาสตร์และพื้นที่แบรนด์","m":"p","kw":"张园 静安区"},
+{"id":"b12","s":"20:00","e":"21:15","t":"Dinner / Jing'an","d":"เลือกร้านในย่าน","m":"p","kw":"静安寺"},
+{"id":"b13","s":"21:15","e":"22:00","t":"DiDi to hotel","d":"กลับโรงแรม","m":"m","kw":""}]},
+{"id":"d7","date":"2026-12-07","dow":"MON","title":"A world within a world","sub":"หนึ่งวันเต็มกับการออกแบบประสบการณ์ในสวนสนุก","note":"ตรวจเวลาเปิดคาเฟ่และรอบโชว์ หากคาเฟ่ไม่มีอาหารให้แยกมื้อ ไม่ตัดกาแฟ","items":[
+{"id":"c1","s":"07:30","e":"08:00","t":"DiDi to café","d":"เดินทางจากโรงแรม","m":"m","kw":""},
+{"id":"c2","s":"08:00","e":"09:00","t":"SLAB TOWN K11","d":"Coffee & Light Brunch — กาแฟอิสระ","m":"p","kw":"SLAB TOWN 上海K11"},
+{"id":"c3","s":"09:00","e":"10:30","t":"DiDi to Disneyland","d":"เผื่อเวลาเข้าพื้นที่","m":"m","kw":""},
+{"id":"c4","s":"10:30","e":"14:00","t":"Shanghai Disneyland","d":"Zootopia / Pirates และพื้นที่เล่าเรื่อง","m":"p","kw":"上海迪士尼乐园"},
+{"id":"c5","s":"14:00","e":"15:00","t":"Late Lunch","d":"อาหารภายในสวนสนุก","m":"p","kw":""},
+{"id":"c6","s":"15:00","e":"18:30","t":"Disneyland / TRON","d":"เลือกเครื่องเล่นตามคิวจริง","m":"p","kw":"上海迪士尼乐园 创极速光轮"},
+{"id":"c7","s":"18:30","e":"20:00","t":"Dinner & Nighttime Experience","d":"มื้อเย็นและโชว์ตามรอบจริง","m":"p","kw":""},
+{"id":"c8","s":"20:00","e":"22:00","t":"DiDi to hotel","d":"เผื่อเวลาเดินออกและรอรถ","m":"m","kw":""}]},
+{"id":"d8","date":"2026-12-08","dow":"TUE","title":"Ancient & contemporary","sub":"สถาปัตยกรรมใหม่ วัดเก่า และชีวิตริมแม่น้ำ","note":"ต้องยืนยันรอบ Opera House เวลาเปิดวัด และเวลาปิดครัว Ren He Guan ก่อนล็อกตาราง","items":[
+{"id":"e1","s":"08:45","e":"09:15","t":"DiDi to café","d":"เดินทางจากโรงแรม","m":"m","kw":""},
+{"id":"e2","s":"09:15","e":"10:15","t":"Café on Air Space","d":"Coffee & Brunch — คาเฟ่ในลานอาคารเก่า","m":"p","kw":"Café on Air Space 上海"},
+{"id":"e3","s":"10:15","e":"11:15","t":"DiDi to Pudong","d":"เดินทางไป Opera House","m":"m","kw":""},
+{"id":"e4","s":"11:15","e":"12:15","t":"Shanghai Grand Opera House","d":"สถาปัตยกรรมร่วมสมัยโดย Snøhetta","m":"p","kw":"上海大歌剧院"},
+{"id":"e5","s":"12:15","e":"13:00","t":"DiDi to Xuhui","d":"เดินทางไปร้านอาหาร","m":"m","kw":""},
+{"id":"e6","s":"13:00","e":"14:15","t":"Ren He Guan","d":"Late Lunch — อาหารเซี่ยงไฮ้บรรยากาศย้อนยุค","m":"p","kw":"人和馆 徐汇"},
+{"id":"e7","s":"14:15","e":"14:45","t":"DiDi to Longhua","d":"เดินทางไปวัด","m":"m","kw":""},
+{"id":"e8","s":"14:45","e":"16:00","t":"Longhua Temple","d":"วัดพุทธเก่าแก่และเจดีย์โบราณ","m":"p","kw":"龙华寺"},
+{"id":"e9","s":"16:00","e":"16:30","t":"DiDi to West Bund","d":"เดินทางไปริมแม่น้ำ","m":"m","kw":""},
+{"id":"e10","s":"16:30","e":"19:00","t":"GATE M Dream Center","d":"ฟื้นฟูพื้นที่อุตสาหกรรมริมแม่น้ำ","m":"p","kw":"西岸梦中心"},
+{"id":"e11","s":"19:00","e":"20:45","t":"Riverside Dinner","d":"มื้อเย็นในย่าน West Bund","m":"p","kw":"徐汇滨江 西岸"},
+{"id":"e12","s":"20:45","e":"22:00","t":"DiDi to hotel","d":"กลับโรงแรม","m":"m","kw":""}]},
+{"id":"d9","date":"2026-12-09","dow":"WED","title":"Until next time","sub":"เดินทางกลับ","note":"เวลาเที่ยวบินยังไม่ระบุ","items":[
+{"id":"f1","s":"","e":"","l":"ช่วงเช้า","t":"Hotel check-out","d":"ออกจากโรงแรมตามเวลาเที่ยวบิน","m":"p","kw":"上海外滩南京东路城际酒店"},
+{"id":"f2","s":"","e":"","l":"ตามเที่ยวบิน","t":"DiDi to airport","d":"เผื่อเวลาเช็กอินและการจราจร","m":"m","kw":"上海浦东国际机场"}]}],
+"pool":[
+{"id":"p1","t":"into_the force","d":"กาแฟและนวัตกรรมแบรนด์ Saturnbird — ตัวเลือกวันที่ 6","kw":"三顿半 into the force 上海"},
+{"id":"p2","t":"Moooi","d":"เฟอร์นิเจอร์และงานออกแบบพื้นที่","kw":"Moooi 上海"},
+{"id":"p3","t":"YOUWEI Concept Store","d":"ประสบการณ์แบรนด์จีนร่วมสมัย","kw":"YOUWEI 上海"},
+{"id":"p4","t":"Wukang Road / Anfu Road / RAC","d":"ย่านประวัติศาสตร์และร้านอาหาร","kw":"武康路"},
+{"id":"p5","t":"Three and One Half","d":"คาเฟ่ที่เคยไปและชื่นชอบ","kw":"Three and One Half 上海"},
+{"id":"p6","t":"Spot Table","d":"กาแฟอิสระ","kw":"Spot Table 上海"},
+{"id":"p7","t":"Atelier & Opia","d":"ร้านเสริมในย่านสร้างสรรค์","kw":"Atelier Opia 上海"},
+{"id":"p8","t":"MONA","d":"ร้านอาหารใน Fotografiska","kw":"Fotografiska影像艺术中心 MONA"},
+{"id":"p9","t":"HEYTEA Lab 2.0 / Westbund Central / Fueguia 1833","d":"ตัวเลือกเพิ่มเติมตามเวลา","kw":"喜茶LAB 上海"},
+{"id":"p10","t":"Bar Anthem","d":"ตัวเลือกช่วงเย็น","kw":"Bar Anthem 上海"}]}</script>
+
+<script>
+{
+const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = 'cityedit-sh-2026';
+let S = JSON.parse($('state').textContent);
+try { const loc = JSON.parse(localStorage.getItem(LS) || 'null'); if (loc && loc.savedAt > S.savedAt) S = loc; } catch (e) {}
+
+const toMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = m => m == null ? '' : String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0');
+const sh = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute};
+};
+const amap = kw => 'https://uri.amap.com/search?keyword=' + encodeURIComponent(kw) + '&city=310000&src=cityedit&callnative=1';
+const photos = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q + ' Shanghai');
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dayLabel = d => d.date.slice(8) + ' DEC';
+
+let cur = (S.days.find(d => d.date === sh().date) || S.days[0]).id;
+const day = () => S.days.find(d => d.id === cur);
+const sortItems = d => d.items.sort((a, b) => (toMin(a.s) ?? -1) - (toMin(b.s) ?? -1));
+
+function drift(it) {
+  if (it.ae && it.e) return toMin(it.ae) - toMin(it.e);
+  if (it.as && it.s) return toMin(it.as) - toMin(it.s);
+  return null;
+}
+function dayDrift(d) {
+  let v = null;
+  for (const it of d.items) { const x = drift(it); if (x != null) v = x; }
+  return v;
+}
+const driftTxt = x => x == null ? '' : Math.abs(x) <= 5 ? 'ตรงเวลา' : x > 0 ? `ช้า ${x} นาที` : `เร็ว ${-x} นาที`;
+
+function renderTabs() {
+  $('tabs').innerHTML = S.days.map(d => `<button type="button" data-d="${d.id}" aria-pressed="${d.id === cur}">${dayLabel(d)}<span class="t">${d.dow}</span></button>`).join('');
+}
+
+function renderStatus() {
+  const d = day(), now = sh(), isToday = d.date === now.date;
+  $('clock').textContent = `${dayLabel(d)} / ${d.dow}` + (isToday ? ' · ' + fmt(now.min) : '');
+  const timed = d.items.filter(i => i.s);
+  const dr = dayDrift(d);
+  const chip = $('chip');
+  chip.textContent = dr == null ? (isToday ? 'วันนี้' : d.date < now.date ? 'ผ่านไปแล้ว' : 'ยังไม่ถึง') : driftTxt(dr);
+  chip.className = 'chip' + (dr > 5 ? ' late' : '');
+  const doneN = d.items.filter(i => i.done).length;
+  let parts = [`<b>${doneN}/${d.items.length}</b> รายการเสร็จแล้ว`];
+  if (isToday) {
+    const should = timed.find(i => toMin(i.s) <= now.min && now.min < toMin(i.e));
+    const next = d.items.find(i => !i.done && i.s && toMin(i.s) > now.min) || d.items.find(i => !i.done);
+    if (should) parts.push(`ตามแผนตอนนี้ควรอยู่ที่ <b>${esc(should.t)}</b>`);
+    if (next) parts.push(`ถัดไป <b>${esc(next.t)}</b>${next.s ? ' ' + fmt(toMin(next.s) + Math.max(dr || 0, 0)) : ''}`);
+  }
+  const last = timed.length ? toMin(timed[timed.length - 1].e) : null;
+  if (last != null) parts.push(`ถึงโรงแรมประมาณ <b>${fmt(last + (dr || 0))}</b>${last + (dr || 0) > 22 * 60 ? ' — เกิน 22:00' : ''}`);
+  $('info').innerHTML = parts.join(' · ');
+  renderStrip(d, now, isToday);
+}
+
+function renderStrip(d, now, isToday) {
+  const timed = d.items.filter(i => i.s && i.e);
+  if (!timed.length) { $('strip').innerHTML = ''; return; }
+  let a = Math.min(...timed.map(i => toMin(i.s))), b = Math.max(...timed.map(i => toMin(i.e)));
+  d.items.forEach(i => { if (i.ae) b = Math.max(b, toMin(i.ae)); if (i.as) a = Math.min(a, toMin(i.as)); });
+  if (isToday) { a = Math.min(a, now.min); b = Math.max(b, now.min); }
+  a = Math.floor(a / 60) * 60; b = Math.ceil(b / 60) * 60;
+  const pct = m => ((m - a) / (b - a) * 100).toFixed(2) + '%';
+  const w = (x, y) => ((y - x) / (b - a) * 100).toFixed(2) + '%';
+  const plan = timed.map(i => `<span class="${i.m === 'm' ? 'mv' : ''}${i.done ? ' dn' : ''}" style="left:${pct(toMin(i.s))};width:${w(toMin(i.s), toMin(i.e))}" title="${esc(i.t)}"></span>`).join('');
+  const act = d.items.filter(i => i.as).map(i => {
+    const s = toMin(i.as), on = !i.ae, e = i.ae ? toMin(i.ae) : (isToday ? now.min : s + 5);
+    const late = (drift(i) || 0) > 5;
+    return `<span class="${late ? 'lt' : ''}${on ? ' on' : ''}" style="left:${pct(s)};width:${w(s, Math.max(e, s + 3))}" title="${esc(i.t)}"></span>`;
+  }).join('');
+  const step = (b - a) > 600 ? 180 : 120;
+  let ticks = '';
+  for (let m = a; m <= b; m += step) ticks += `<span style="left:${pct(m)}">${fmt(m)}</span>`;
+  const nowL = isToday && now.min >= a && now.min <= b ? `<div class="now" style="left:calc(44px + (100% - 44px) * ${((now.min - a) / (b - a)).toFixed(4)})"><i></i></div>` : '';
+  $('strip').innerHTML = `<span class="lab" style="top:2px">แผน</span><div class="lane">${plan}</div><span class="lab" style="top:22px">จริง</span><div class="lane act">${act}</div><div class="ticks">${ticks}</div>`;
+  if (nowL) $('strip').insertAdjacentHTML('beforeend', nowL);
+}
+
+function renderList() {
+  const d = day(), now = sh(), isToday = d.date === now.date;
+  $('dtitle').textContent = d.title; $('dsub').textContent = d.sub; $('dnote').textContent = d.note || '';
+  let marked = !isToday, html = '';
+  for (const it of d.items) {
+    if (!marked && it.s && toMin(it.s) > now.min) { html += `<li class="nowmark">ตอนนี้ ${fmt(now.min)}</li>`; marked = true; }
+    const on = it.as && !it.ae, dr = drift(it);
+    const stamp = it.as || it.ae ? `<div class="stamp">จริง <b>${esc(it.as || '—')}${it.ae ? '–' + esc(it.ae) : ' → กำลังอยู่'}</b>${dr != null ? ` · <span class="${dr > 5 ? 'l' : 'e'}">${driftTxt(dr)}</span>` : ''}</div>` : '';
+    const links = it.kw || it.m !== 'm' ? `<div class="row">${it.m !== 'm' ? `<a href="${photos(it.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>` : ''}${it.kw ? `<a href="${amap(it.kw)}" target="_blank" rel="noopener">AMAP ›</a>` : `<span class="stamp" style="margin:0">ยังไม่มีลิงก์ AMAP</span>`}</div>` : '';
+    const acts = it.done
+      ? `<button class="btn sm" data-a="undo" data-i="${it.id}">ยกเลิกเช็ค</button>`
+      : it.as ? `<button class="btn sm solid" data-a="done" data-i="${it.id}">✓ เสร็จ / ออก ${fmt(now.min)}</button>`
+      : `<button class="btn sm" data-a="arrive" data-i="${it.id}">${it.m === 'm' ? 'ออกเดินทาง' : 'มาถึงแล้ว'}</button><button class="btn sm" data-a="done" data-i="${it.id}">✓ เช็ค</button>`;
+    html += `<li class="it ${it.m === 'm' ? 'mv' : ''} ${it.done ? 'done' : ''} ${on ? 'on' : ''}">
+      <div class="time">${it.s ? `${esc(it.s)}<small>${esc(it.e)}</small>` : `<small>${esc(it.l || '')}</small>`}</div><div class="dot"></div>
+      <div><h3>${esc(it.t)}</h3>${it.d ? `<p>${esc(it.d)}</p>` : ''}${links}${stamp}
+      <div class="acts">${acts}<button class="icon" data-a="edit" data-i="${it.id}">แก้ไข</button></div></div></li>`;
+  }
+  if (!marked) html += `<li class="nowmark">ตอนนี้ ${fmt(now.min)}</li>`;
+  $('list').innerHTML = html || '<li class="note">ยังไม่มีรายการ — กด "+ เพิ่มรายการ"</li>';
+  const dr = dayDrift(d), rest = d.items.filter(i => !i.done && !i.as && i.s).length;
+  $('shiftBtn').disabled = !(dr && Math.abs(dr) > 5 && rest);
+  $('shiftBtn').textContent = dr && Math.abs(dr) > 5 && rest ? `เลื่อนที่เหลือ ${dr > 0 ? '+' : ''}${dr} นาที` : 'เลื่อนที่เหลือตามดีเลย์';
+}
+
+function renderPool() {
+  $('pool').innerHTML = S.pool.map(p => `<div class="pl"><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="row"><a href="${photos(p.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>${p.kw ? `<a href="${amap(p.kw)}" target="_blank" rel="noopener">AMAP ›</a>` : ''}</div></div><button class="btn sm" data-p="${p.id}">+ ใส่ในตาราง</button></div>`).join('');
+}
+
+function render() { renderTabs(); renderStatus(); renderList(); renderPool(); }
+
+/* ---------- saving ---------- */
+let art = null, pubTimer = null, dirty = false;
+function save(msg) {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+  dirty = true; render(); schedule();
+  if (msg) toast(msg);
+}
+function schedule() { clearTimeout(pubTimer); pubTimer = setTimeout(publish, 4000); }
+async function publish() {
+  if (!art || !dirty) return;
+  if ($('ov').classList.contains('open') || $('toast').classList.contains('show')) { schedule(); return; }
+  dirty = false;
+  const json = JSON.stringify(S).replace(/</g, '\\u003c');
+  const html = TEMPLATE.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  $('save').textContent = 'กำลังบันทึก…';
+  try { await art.publish(html); $('save').textContent = 'บันทึกแล้ว'; }
+  catch (e) { $('save').textContent = e && (e.code === 'not_granted' || e.code === 'not_writer') ? 'ดูอย่างเดียว — บันทึกในเครื่องนี้เท่านั้น' : 'ยังไม่ได้บันทึกขึ้นเซิร์ฟเวอร์ (เก็บในเครื่องไว้แล้ว)'; }
+}
+
+/* ---------- toast with undo ---------- */
+let undoSnap = null, tTimer = null;
+function toast(msg, snap) {
+  undoSnap = snap || null; $('tmsg').textContent = msg; $('tundo').style.display = snap ? '' : 'none';
+  $('toast').classList.add('show'); clearTimeout(tTimer);
+  tTimer = setTimeout(() => { $('toast').classList.remove('show'); undoSnap = null; }, snap ? 6000 : 2500);
+}
+$('tundo').onclick = () => { if (undoSnap) { S = JSON.parse(undoSnap); undoSnap = null; $('toast').classList.remove('show'); save('เลิกทำแล้ว'); } };
+
+/* ---------- actions ---------- */
+const find = id => { for (const d of S.days) { const it = d.items.find(i => i.id === id); if (it) return [d, it]; } return [null, null]; };
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-d],[data-a],[data-p]'); if (!t) return;
+  if (t.dataset.d) { cur = t.dataset.d; render(); scrollTo({top: 0}); return; }
+  if (t.dataset.p) { const p = S.pool.find(x => x.id === t.dataset.p); openForm(null, {t: p.t, d: p.d, kw: p.kw, m: 'p'}); return; }
+  const [d, it] = find(t.dataset.i); if (!it) return;
+  const n = fmt(sh().min), a = t.dataset.a;
+  if (a === 'arrive') { it.as = n; save(`${it.t} — มาถึง ${n}`); }
+  else if (a === 'done') { if (!it.as) it.as = it.s && toMin(it.s) <= sh().min ? it.s : n; it.ae = n; it.done = true; save(`✓ ${it.t}`); }
+  else if (a === 'undo') { const snap = JSON.stringify(S); it.done = false; delete it.ae; delete it.as; save('ยกเลิกเช็คแล้ว'); toast('ยกเลิกเช็คแล้ว', snap); }
+  else if (a === 'edit') openForm(it, null, d);
+});
+$('shiftBtn').onclick = () => {
+  const d = day(), dr = dayDrift(d); if (!dr) return;
+  const snap = JSON.stringify(S);
+  d.items.forEach(i => { if (!i.done && !i.as && i.s) { i.s = fmt(toMin(i.s) + dr); i.e = fmt(toMin(i.e) + dr); } });
+  save(); toast(`เลื่อนรายการที่เหลือ ${dr > 0 ? '+' : ''}${dr} นาทีแล้ว`, snap);
+};
+
+/* ---------- form ---------- */
+let editing = null;
+$('fDay').innerHTML = S.days.map(d => `<option value="${d.id}">${dayLabel(d)} / ${d.dow} — ${esc(d.title)}</option>`).join('');
+function openForm(it, pre, d) {
+  editing = it; const v = it || pre || {};
+  $('fh').textContent = it ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
+  $('fDay').value = (d || day()).id;
+  const lastE = day().items.filter(i => i.e).slice(-1)[0];
+  $('fS').value = v.s || (!it && lastE ? lastE.e : ''); $('fE').value = v.e || '';
+  $('fL').value = v.l || ''; $('fT').value = v.t || ''; $('fD').value = v.d || ''; $('fM').value = v.m || 'p'; $('fK').value = v.kw || '';
+  $('fAS').value = v.as || ''; $('fAE').value = v.ae || '';
+  $('fDel').style.display = it ? '' : 'none';
+  $('ov').classList.add('open'); setTimeout(() => $('fT').focus(), 50);
+}
+const closeForm = () => { $('ov').classList.remove('open'); editing = null; };
+$('addBtn').onclick = () => openForm(null, {m: 'p'});
+$('fCancel').onclick = closeForm;
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeForm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ov').classList.contains('open')) closeForm(); });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = {s: $('fS').value, e: $('fE').value, l: $('fL').value.trim(), t: $('fT').value.trim(), d: $('fD').value.trim(), m: $('fM').value, kw: $('fK').value.trim(), as: $('fAS').value, ae: $('fAE').value};
+  if (!v.t) return;
+  if (v.s && !v.e) v.e = fmt(toMin(v.s) + 60);
+  const target = S.days.find(x => x.id === $('fDay').value);
+  let it = editing;
+  if (it) { const [od] = find(it.id); if (od !== target) { od.items = od.items.filter(i => i !== it); target.items.push(it); } }
+  else { it = {id: uid()}; target.items.push(it); }
+  Object.assign(it, v); if (!v.as) delete it.as; if (!v.ae) delete it.ae; it.done = !!v.ae;
+  sortItems(target); cur = target.id; closeForm(); save('บันทึกแล้ว');
+  if (!it.kw && it.m !== 'm') toast('ยังไม่มีลิงก์ AMAP — กด "อัปเดตลิงก์ AMAP" ให้ Claude เติมให้');
+});
+$('fDel').onclick = () => {
+  if (!editing) return; const snap = JSON.stringify(S), [d] = find(editing.id), name = editing.t;
+  d.items = d.items.filter(i => i !== editing); closeForm(); save(); toast(`ลบ ${name} แล้ว`, snap);
+};
+
+/* ---------- Claude: AMAP keywords ---------- */
+let sampler = null;
+async function askKw(list) {
+  const prompt = `You help a traveller in Shanghai open places in AMAP (高德地图). For each item, give the best AMAP search keyword: the place's Chinese name as listed on AMAP, plus the district or road if that helps find the right branch. If unsure of the Chinese name, use the original name followed by 上海. Reply with only a JSON array like [{"id":"...","kw":"..."}].\nItems:\n` + list.map(i => JSON.stringify({id: i.id, name: i.t, note: i.d})).join('\n');
+  const r = await sampler(prompt, {modelTier: 'quick'});
+  const m = (r.text || '').match(/\[[\s\S]*\]/); if (!m) throw new Error('no json');
+  return JSON.parse(m[0]).filter(x => x && typeof x.id === 'string' && typeof x.kw === 'string').map(x => ({id: x.id, kw: x.kw.replace(/[<>"]/g, '').slice(0, 80)}));
+}
+$('amapBtn').onclick = async () => {
+  const all = [...S.days.flatMap(d => d.items.filter(i => i.m !== 'm' && !i.kw)), ...S.pool.filter(p => !p.kw)];
+  if (!all.length) { toast('ทุกสถานที่มีลิงก์ AMAP แล้ว — แก้คำค้นได้ที่ "แก้ไข"'); return; }
+  if (!sampler) { all.forEach(i => i.kw = i.t + ' 上海'); save(`เติมลิงก์ค้นหา AMAP ${all.length} รายการ (ใช้ชื่ออังกฤษ)`); return; }
+  const b = $('amapBtn'); b.disabled = true; b.textContent = 'Claude กำลังหา…';
+  try {
+    const res = await askKw(all); let n = 0;
+    res.forEach(r => { const it = all.find(i => i.id === r.id); if (it && r.kw) { it.kw = r.kw; n++; } });
+    save(`เติมลิงก์ AMAP แล้ว ${n} รายการ`);
+  } catch (e) { toast(e && e.code === 'rate_limited' ? 'ใช้บ่อยไป ลองใหม่อีกสักครู่' : 'หาไม่สำเร็จ ลองใหม่ หรือพิมพ์ชื่อจีนเองที่ "แก้ไข"'); }
+  b.disabled = false; b.textContent = 'อัปเดตลิงก์ AMAP';
+};
+$('fAsk').onclick = async () => {
+  const t = $('fT').value.trim(); if (!t) { $('fT').focus(); return; }
+  if (!sampler) { $('fK').value = t + ' 上海'; return; }
+  const b = $('fAsk'); b.disabled = true; b.textContent = 'กำลังหา…';
+  try { const r = await askKw([{id: 'q', t, d: $('fD').value}]); if (r[0]) $('fK').value = r[0].kw; }
+  catch (e) { $('fK').value = t + ' 上海'; }
+  b.disabled = false; b.textContent = 'ให้ Claude หาชื่อ AMAP';
+};
+
+render();
+setInterval(() => { renderStatus(); if (!$('ov').classList.contains('open')) renderList(); }, 30000);
+if (window.claude && claude.use) {
+  claude.use('artifact').then(a => { art = a; if (!a) $('save').textContent = 'บันทึกในเครื่องนี้เท่านั้น · เวลาเซี่ยงไฮ้'; else if (dirty) schedule(); });
+  claude.use('sample').then(s => { sampler = s; });
+}
+}
+</script>
+</body>
+</html>
