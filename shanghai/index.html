@@ -235,6 +235,9 @@ const sh = () => {
   return {date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute};
 };
 const amap = kw => 'https://uri.amap.com/search?keyword=' + encodeURIComponent(kw) + '&city=310000&src=cityedit&callnative=1';
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), AND = /Android/.test(UA);
+const amapApp = kw => IOS ? 'iosamap://poi?sourceApplication=cityedit&name=' + encodeURIComponent(kw) : AND ? 'androidamap://poi?sourceApplication=cityedit&keywords=' + encodeURIComponent(kw) + '&dev=0' : '';
+const amapLinks = kw => `<a href="${amapApp(kw) || amap(kw)}" target="_blank" rel="noopener">AMAP APP ›</a>` + (amapApp(kw) ? `<a href="${amap(kw)}" target="_blank" rel="noopener">AMAP WEB ›</a>` : '');
 const photos = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q + ' Shanghai');
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const dayLabel = d => d.date.slice(8) + ' DEC';
@@ -312,7 +315,7 @@ function renderList() {
     if (!marked && it.s && toMin(it.s) > now.min) { html += `<li class="nowmark">ตอนนี้ ${fmt(now.min)}</li>`; marked = true; }
     const on = it.as && !it.ae, dr = drift(it);
     const stamp = it.as || it.ae ? `<div class="stamp">${it.ae ? 'เช็คเมื่อ <b>' + esc(it.ae) : 'จริง <b>' + esc(it.as) + ' → กำลังอยู่'}</b>${dr != null ? ` · <span class="${dr > 5 ? 'l' : 'e'}">${driftTxt(dr)}</span>` : ''}</div>` : '';
-    const links = it.kw || it.m !== 'm' ? `<div class="row">${it.m !== 'm' ? `<a href="${photos(it.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>` : ''}${it.kw ? `<a href="${amap(it.kw)}" target="_blank" rel="noopener">AMAP ›</a>` : `<span class="stamp" style="margin:0">ยังไม่มีลิงก์ AMAP</span>`}</div>` : '';
+    const links = it.kw || it.m !== 'm' ? `<div class="row">${it.m !== 'm' ? `<a href="${photos(it.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>` : ''}${it.kw ? amapLinks(it.kw) : `<span class="stamp" style="margin:0">ยังไม่มีลิงก์ AMAP</span>`}</div>` : '';
     const acts = it.done
       ? `<button class="btn sm" data-a="undo" data-i="${it.id}">ยกเลิกเช็ค</button>`
       : `<button class="btn sm solid" data-a="done" data-i="${it.id}">✓ เช็ค</button>`;
@@ -329,7 +332,7 @@ function renderList() {
 }
 
 function renderPool() {
-  $('pool').innerHTML = S.pool.map(p => `<div class="pl"><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="row"><a href="${photos(p.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>${p.kw ? `<a href="${amap(p.kw)}" target="_blank" rel="noopener">AMAP ›</a>` : ''}</div></div><button class="btn sm" data-p="${p.id}">+ ใส่ในตาราง</button></div>`).join('');
+  $('pool').innerHTML = S.pool.map(p => `<div class="pl"><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="row"><a href="${photos(p.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>${p.kw ? amapLinks(p.kw) : ''}</div></div><button class="btn sm" data-p="${p.id}">+ ใส่ในตาราง</button></div>`).join('');
 }
 
 function render() { renderTabs(); renderStatus(); renderList(); renderPool(); }
