@@ -147,8 +147,8 @@ section.pool h2{font-size:clamp(28px,6vw,40px);line-height:1.05;color:var(--blue
     <div class="f"><label for="fM">ประเภท</label><select id="fM"><option value="p">สถานที่</option><option value="m">เดินทาง (DiDi)</option></select></div>
     <div class="f"><label for="fK">คำค้นใน AMAP (ชื่อจีน) — เว้นว่างได้ แล้วกด "อัปเดตลิงก์ AMAP"</label><input id="fK" type="text"></div>
     <div class="two">
-      <div class="f"><label for="fAS">มาถึงจริง</label><input id="fAS" type="time"></div>
-      <div class="f"><label for="fAE">ออกจริง</label><input id="fAE" type="time"></div>
+      <div class="f"><label for="fAS">เริ่มจริง (ไม่ต้องใส่ก็ได้)</label><input id="fAS" type="time"></div>
+      <div class="f"><label for="fAE">เวลาเช็ค</label><input id="fAE" type="time"></div>
     </div>
     <div class="tools">
       <button class="btn solid" type="submit">บันทึก</button>
@@ -311,12 +311,11 @@ function renderList() {
   for (const it of d.items) {
     if (!marked && it.s && toMin(it.s) > now.min) { html += `<li class="nowmark">ตอนนี้ ${fmt(now.min)}</li>`; marked = true; }
     const on = it.as && !it.ae, dr = drift(it);
-    const stamp = it.as || it.ae ? `<div class="stamp">จริง <b>${esc(it.as || '—')}${it.ae ? '–' + esc(it.ae) : ' → กำลังอยู่'}</b>${dr != null ? ` · <span class="${dr > 5 ? 'l' : 'e'}">${driftTxt(dr)}</span>` : ''}</div>` : '';
+    const stamp = it.as || it.ae ? `<div class="stamp">${it.ae ? 'เช็คเมื่อ <b>' + esc(it.ae) : 'จริง <b>' + esc(it.as) + ' → กำลังอยู่'}</b>${dr != null ? ` · <span class="${dr > 5 ? 'l' : 'e'}">${driftTxt(dr)}</span>` : ''}</div>` : '';
     const links = it.kw || it.m !== 'm' ? `<div class="row">${it.m !== 'm' ? `<a href="${photos(it.t)}" target="_blank" rel="noopener">VIEW PHOTOS ›</a>` : ''}${it.kw ? `<a href="${amap(it.kw)}" target="_blank" rel="noopener">AMAP ›</a>` : `<span class="stamp" style="margin:0">ยังไม่มีลิงก์ AMAP</span>`}</div>` : '';
     const acts = it.done
       ? `<button class="btn sm" data-a="undo" data-i="${it.id}">ยกเลิกเช็ค</button>`
-      : it.as ? `<button class="btn sm solid" data-a="done" data-i="${it.id}">✓ เสร็จ / ออก ${fmt(now.min)}</button>`
-      : `<button class="btn sm" data-a="arrive" data-i="${it.id}">${it.m === 'm' ? 'ออกเดินทาง' : 'มาถึงแล้ว'}</button><button class="btn sm" data-a="done" data-i="${it.id}">✓ เช็ค</button>`;
+      : `<button class="btn sm solid" data-a="done" data-i="${it.id}">✓ เช็ค</button>`;
     html += `<li class="it ${it.m === 'm' ? 'mv' : ''} ${it.done ? 'done' : ''} ${on ? 'on' : ''}">
       <div class="time">${it.s ? `${esc(it.s)}<small>${esc(it.e)}</small>` : `<small>${esc(it.l || '')}</small>`}</div><div class="dot"></div>
       <div><h3>${esc(it.t)}</h3>${it.d ? `<p>${esc(it.d)}</p>` : ''}${links}${stamp}
@@ -373,7 +372,14 @@ document.addEventListener('click', e => {
   const [d, it] = find(t.dataset.i); if (!it) return;
   const n = fmt(sh().min), a = t.dataset.a;
   if (a === 'arrive') { it.as = n; save(`${it.t} — มาถึง ${n}`); }
-  else if (a === 'done') { if (!it.as) it.as = it.s && toMin(it.s) <= sh().min ? it.s : n; it.ae = n; it.done = true; save(`✓ ${it.t}`); }
+  else if (a === 'done') {
+    if (!it.as) {
+      const prev = d.items.slice(0, d.items.indexOf(it)).filter(i => i.ae).pop();
+      const nm = sh().min;
+      it.as = prev && toMin(prev.ae) <= nm ? prev.ae : it.s && toMin(it.s) <= nm ? it.s : n;
+    }
+    it.ae = n; it.done = true; save(`✓ ${it.t} ${n}`);
+  }
   else if (a === 'undo') { const snap = JSON.stringify(S); it.done = false; delete it.ae; delete it.as; save('ยกเลิกเช็คแล้ว'); toast('ยกเลิกเช็คแล้ว', snap); }
   else if (a === 'edit') openForm(it, null, d);
 });
